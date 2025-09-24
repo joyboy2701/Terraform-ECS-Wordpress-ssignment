@@ -1,10 +1,10 @@
 resource "aws_ecs_service" "this" {
-  name            = var.name
-  cluster         = var.cluster_arn
-  task_definition = var.task_definition
-  desired_count   = var.desired_count
-  launch_type     = var.launch_type
-  platform_version = var.platform_version
+  name                = var.name
+  cluster             = var.cluster_arn
+  task_definition     = var.task_definition
+  desired_count       = var.desired_count
+  launch_type         = var.launch_type
+  platform_version    = var.platform_version
   scheduling_strategy = var.scheduling_strategy
 
   deployment_controller {

@@ -27,7 +27,7 @@ resource "aws_subnet" "public" {
   tags = {
     Name        = "${var.vpc_name}-public-${count.index + 1}-${var.environment}"
     Environment = var.environment
-    Type        =  var.subnet_types.public
+    Type        = var.subnet_types.public
   }
 }
 
@@ -40,7 +40,7 @@ resource "aws_subnet" "private" {
   tags = {
     Name        = "${var.vpc_name}-private-${count.index + 1}-${var.environment}"
     Environment = var.environment
-    Type        =  var.subnet_types.private
+    Type        = var.subnet_types.private
   }
 }
 

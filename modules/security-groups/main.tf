@@ -33,7 +33,7 @@ resource "aws_security_group" "database" {
     from_port       = var.mysql_port
     to_port         = var.mysql_port
     protocol        = var.tcp_protocol
-    security_groups = [aws_security_group.wordpress.id]  # Use .id and security_groups parameter
+    security_groups = [aws_security_group.wordpress.id] # Use .id and security_groups parameter
   }
 
   egress {

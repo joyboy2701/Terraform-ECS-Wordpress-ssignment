@@ -8,8 +8,8 @@ variable "VPC" {
     public_subnet_cidrs  = list(string)
     private_subnet_cidrs = list(string)
     azs                  = list(string)
-    cidr_block=string
-    domain=string
+    cidr_block           = string
+    domain               = string
   })
 }
 variable "SG" {
@@ -32,23 +32,23 @@ variable "key_name" {
 variable "Cluster" {
   description = "Configurations for Security Groups"
   type = object({
-    name   = string
+    name = string
   })
 }
 variable "wordpress_task" {
   type = object({
-    name                   = string
-    container_image        = string
-    container_port         = number
-    environment            = map(string)
-    healthcheck_command    = list(string)
-    healthcheck_interval   = number
-    healthcheck_retries    = number
+    name                     = string
+    container_image          = string
+    container_port           = number
+    environment              = map(string)
+    healthcheck_command      = list(string)
+    healthcheck_interval     = number
+    healthcheck_retries      = number
     healthcheck_start_period = number
-    healthcheck_timeout    = number
-    cpu                    = string
-    memory                 = string
-    aws_region             = string
+    healthcheck_timeout      = number
+    cpu                      = string
+    memory                   = string
+    aws_region               = string
     requires_compatibilities = list(string)
 
   })
@@ -56,47 +56,47 @@ variable "wordpress_task" {
 
 variable "mysql_task" {
   type = object({
-    name                   = string
-    container_image        = string
-    container_port         = number
-    environment            = map(string)
-    healthcheck_command    = list(string)
-    healthcheck_interval   = number
-    healthcheck_retries    = number
+    name                     = string
+    container_image          = string
+    container_port           = number
+    environment              = map(string)
+    healthcheck_command      = list(string)
+    healthcheck_interval     = number
+    healthcheck_retries      = number
     healthcheck_start_period = number
-    healthcheck_timeout    = number
-    cpu                    = string
-    memory                 = string
-    aws_region             = string
+    healthcheck_timeout      = number
+    cpu                      = string
+    memory                   = string
+    aws_region               = string
     requires_compatibilities = list(string)
   })
 }
 variable "wordpress_service" {
   description = "WordPress ECS Service configuration"
   type = object({
-    name                          = string
-    desired_count                 = number
-    launch_type                   = string
-    platform_version              = string
-    scheduling_strategy           = string
-    deployment_minimum_healthy    = number
-    deployment_maximum_percent    = number
-    assign_public_ip              = bool
-    deployment_controller_type=string
+    name                       = string
+    desired_count              = number
+    launch_type                = string
+    platform_version           = string
+    scheduling_strategy        = string
+    deployment_minimum_healthy = number
+    deployment_maximum_percent = number
+    assign_public_ip           = bool
+    deployment_controller_type = string
   })
 }
 
 variable "mysql_service" {
   description = "MySQL ECS Service configuration"
   type = object({
-    name                          = string
-    desired_count                 = number
-    launch_type                   = string
-    platform_version              = string
-    scheduling_strategy           = string
-    deployment_minimum_healthy    = number
-    deployment_maximum_percent    = number
-    assign_public_ip              = bool
-     deployment_controller_type=string
+    name                       = string
+    desired_count              = number
+    launch_type                = string
+    platform_version           = string
+    scheduling_strategy        = string
+    deployment_minimum_healthy = number
+    deployment_maximum_percent = number
+    assign_public_ip           = bool
+    deployment_controller_type = string
   })
 }

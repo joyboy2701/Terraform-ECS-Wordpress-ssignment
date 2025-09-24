@@ -25,12 +25,12 @@ variable "memory" {
 }
 
 variable "environment" {
-  type        = map(string)
-  default     = {}
+  type    = map(string)
+  default = {}
 }
 
 variable "execution_role_arn" {
-  type        = string
+  type = string
 }
 
 variable "network_mode" {
@@ -44,7 +44,7 @@ variable "tcp_protocol" {
 }
 
 variable "aws_region" {
-  type        = string
+  type = string
 }
 
 variable "healthcheck_command" {

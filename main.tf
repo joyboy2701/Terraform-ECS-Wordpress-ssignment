@@ -49,6 +49,7 @@ resource "null_resource" "mysql_ip_lookup" {
     EOT
   }
 }
+
 data "local_file" "mysql_ip" {
   depends_on = [null_resource.mysql_ip_lookup]
   filename   = "${path.root}/mysql_ip.txt"
@@ -69,7 +70,7 @@ module "vpc" {
   public_subnet_cidrs  = var.VPC.public_subnet_cidrs
   private_subnet_cidrs = var.VPC.private_subnet_cidrs
   azs                  = var.VPC.azs
-  domain = var.VPC.domain
+  domain               = var.VPC.domain
 }
 
 module "security_groups" {
@@ -83,6 +84,7 @@ module "security_groups" {
   http_port    = var.SG.http_port
   mysql_port   = var.SG.mysql_port
 }
+
 module "td_mysql" {
   source = "./modules/task_definition"
 
@@ -101,21 +103,24 @@ module "td_mysql" {
   execution_role_arn       = aws_iam_role.ecs_task_execution_role.arn
   requires_compatibilities = var.mysql_task.requires_compatibilities
 }
+
 module "ecs_service_mysql" {
-  source           = "./modules/ecs_service"
-  name             = var.mysql_service.name
-  cluster_arn      = module.ecs_cluster.cluster_arn
-  task_definition  = module.td_mysql.task_definition_arn
-  desired_count    = var.mysql_service.desired_count
-  subnets          = module.vpc.private_subnet_ids
-  security_groups  = [module.security_groups.database_sg_id]
-  assign_public_ip = var.mysql_service.assign_public_ip
+  source                     = "./modules/ecs_service"
+  name                       = var.mysql_service.name
+  cluster_arn                = module.ecs_cluster.cluster_arn
+  task_definition            = module.td_mysql.task_definition_arn
+  desired_count              = var.mysql_service.desired_count
+  subnets                    = module.vpc.private_subnet_ids
+  security_groups            = [module.security_groups.database_sg_id]
+  assign_public_ip           = var.mysql_service.assign_public_ip
   deployment_controller_type = var.mysql_service.deployment_controller_type
 }
+
 module "ecs_cluster" {
   source       = "./modules/ecs_cluster"
   cluster_name = var.Cluster.name
 }
+
 module "td_wordpress" {
   source     = "./modules/task_definition"
   depends_on = [null_resource.mysql_ip_lookup]
@@ -142,15 +147,14 @@ module "td_wordpress" {
 
 }
 
-
 module "ecs_service_wordpress" {
-  source           = "./modules/ecs_service"
-  name             = var.wordpress_service.name
-  cluster_arn      = module.ecs_cluster.cluster_arn
-  task_definition  = module.td_wordpress.task_definition_arn
-  desired_count    = var.wordpress_service.desired_count
-  subnets          = module.vpc.public_subnet_ids
-  security_groups  = [module.security_groups.wordpress_sg_id]
-  assign_public_ip = var.wordpress_service.assign_public_ip
+  source                     = "./modules/ecs_service"
+  name                       = var.wordpress_service.name
+  cluster_arn                = module.ecs_cluster.cluster_arn
+  task_definition            = module.td_wordpress.task_definition_arn
+  desired_count              = var.wordpress_service.desired_count
+  subnets                    = module.vpc.public_subnet_ids
+  security_groups            = [module.security_groups.wordpress_sg_id]
+  assign_public_ip           = var.wordpress_service.assign_public_ip
   deployment_controller_type = var.wordpress_service.deployment_controller_type
 }

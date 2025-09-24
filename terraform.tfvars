@@ -10,7 +10,7 @@ VPC = {
     private = "private"
   }
   cidr_block = "0.0.0.0/0"
-  domain="vpc"
+  domain     = "vpc"
 
 }
 
@@ -67,7 +67,7 @@ mysql_task = {
   memory                   = "1024"
   aws_region               = "us-east-1"
   requires_compatibilities = ["FARGATE"]
-  
+
 }
 # WordPress service
 wordpress_service = {
@@ -92,7 +92,7 @@ mysql_service = {
   deployment_minimum_healthy = 100
   deployment_maximum_percent = 200
   assign_public_ip           = false
-    deployment_controller_type = "ECS"
+  deployment_controller_type = "ECS"
 }
 
 
