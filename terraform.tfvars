@@ -1,0 +1,98 @@
+VPC = {
+  vpc_name             = "my-wordpress-vpc"
+  vpc_cidr             = "10.0.0.0/24"
+  public_subnet_cidrs  = ["10.0.0.0/26", "10.0.0.64/26"] # Within 10.0.0.0/24
+  private_subnet_cidrs = ["10.0.0.128/26", "10.0.0.192/26"]
+  azs                  = ["us-east-1a", "us-east-1b"]
+  environment          = "dev"
+  subnet_types = {
+    public  = "public"
+    private = "private"
+  }
+  cidr_block = "0.0.0.0/0"
+  domain="vpc"
+
+}
+
+key_name = "Apps-keypair"
+
+SG = {
+  cidr_block   = "0.0.0.0/0"
+  http_port    = 80
+  mysql_port   = 3306
+  tcp_protocol = "tcp"
+  protocol_all = "-1"
+  all_ports    = 0
+  environment  = "dev"
+}
+Cluster = {
+  name = "happy-wordpress"
+}
+wordpress_task = {
+  name            = "wordpress"
+  container_image = "wordpress:latest"
+  container_port  = 80
+  environment = {
+    WORDPRESS_DB_USER     = "wpuser"
+    WORDPRESS_DB_PASSWORD = "StrongPasswordHere"
+    WORDPRESS_DB_NAME     = "wordpress"
+  }
+  healthcheck_command      = ["CMD-SHELL", "curl -f http://localhost/ || exit 1"]
+  healthcheck_interval     = 30
+  healthcheck_retries      = 5
+  healthcheck_start_period = 60
+  healthcheck_timeout      = 5
+  cpu                      = "512"
+  memory                   = "1024"
+  aws_region               = "us-east-1"
+  requires_compatibilities = ["FARGATE"]
+}
+
+mysql_task = {
+  name            = "mysql"
+  container_image = "mysql:5.7"
+  container_port  = 3306
+  environment = {
+    MYSQL_DATABASE      = "wordpress"
+    MYSQL_USER          = "wpuser"
+    MYSQL_PASSWORD      = "StrongPasswordHere"
+    MYSQL_ROOT_PASSWORD = "2701"
+  }
+  healthcheck_command      = ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p'2701' || exit 1"]
+  healthcheck_interval     = 30
+  healthcheck_retries      = 5
+  healthcheck_start_period = 120
+  healthcheck_timeout      = 5
+  cpu                      = "512"
+  memory                   = "1024"
+  aws_region               = "us-east-1"
+  requires_compatibilities = ["FARGATE"]
+  
+}
+# WordPress service
+wordpress_service = {
+  name                       = "wordpress-service"
+  desired_count              = 1
+  launch_type                = "FARGATE"
+  platform_version           = "LATEST"
+  scheduling_strategy        = "REPLICA"
+  deployment_minimum_healthy = 100
+  deployment_maximum_percent = 200
+  assign_public_ip           = true
+  deployment_controller_type = "ECS"
+}
+
+# MySQL service
+mysql_service = {
+  name                       = "mysql-service"
+  desired_count              = 1
+  launch_type                = "FARGATE"
+  platform_version           = "LATEST"
+  scheduling_strategy        = "REPLICA"
+  deployment_minimum_healthy = 100
+  deployment_maximum_percent = 200
+  assign_public_ip           = false
+    deployment_controller_type = "ECS"
+}
+
+

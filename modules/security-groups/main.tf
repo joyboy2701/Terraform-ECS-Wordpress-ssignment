@@ -1,0 +1,50 @@
+resource "aws_security_group" "wordpress" {
+  name        = "wordpress-sg-${var.environment}"
+  description = "Security group for WordPress Container"
+  vpc_id      = var.vpc_id
+
+  ingress {
+    from_port   = var.http_port
+    to_port     = var.http_port
+    protocol    = var.tcp_protocol
+    cidr_blocks = [var.cidr_block]
+  }
+
+  egress {
+    from_port   = var.all_ports
+    to_port     = var.all_ports
+    protocol    = var.protocol_all
+    cidr_blocks = [var.cidr_block]
+  }
+
+  tags = {
+    Name        = "wordpress-sg-${var.environment}"
+    Environment = var.environment
+  }
+}
+
+resource "aws_security_group" "database" {
+  name        = "database-sg-${var.environment}"
+  description = "Security group for MySQL database"
+  vpc_id      = var.vpc_id
+
+  # Allow MySQL from WordPress security group
+  ingress {
+    from_port       = var.mysql_port
+    to_port         = var.mysql_port
+    protocol        = var.tcp_protocol
+    security_groups = [aws_security_group.wordpress.id]  # Use .id and security_groups parameter
+  }
+
+  egress {
+    from_port   = var.all_ports
+    to_port     = var.all_ports
+    protocol    = var.protocol_all
+    cidr_blocks = [var.cidr_block]
+  }
+
+  tags = {
+    Name        = "database-sg-${var.environment}"
+    Environment = var.environment
+  }
+}

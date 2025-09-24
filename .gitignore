@@ -1,0 +1,42 @@
+EOF
+# Local .terraform directories
+**/.terraform/*
+
+# .tfstate files
+*.tfstate
+*.tfstate.*
+
+# Crash log files
+crash.log
+crash.*.log
+
+# SSH Key pairs and sensitive key files
+*.pem
+Apps-keypair.pem
+Apps-keypair.pem:Zone.Identifier
+
+# Windows Zone.Identifier files (metadata files)
+*.Identifier
+:Zone.Identifier
+
+# Ignore override files as they are usually used to override resources locally
+override.tf
+override.tf.json
+
+# Include tfplan files to ignore the plan output of command: terraform plan -out=tfplan
+*.tfplan
+
+# Ignore CLI configuration files
+.terraformrc
+terraform.rc
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db
+EOF
