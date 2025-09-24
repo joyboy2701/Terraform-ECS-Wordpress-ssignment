@@ -1,4 +1,4 @@
-resource "aws_ecs_task_definition" "this" {
+resource "aws_ecs_task_definition" "task_defination" {
   family                   = var.name
   requires_compatibilities = var.requires_compatibilities
   network_mode             = var.network_mode

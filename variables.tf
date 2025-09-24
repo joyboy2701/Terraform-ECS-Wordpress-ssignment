@@ -10,6 +10,9 @@ variable "VPC" {
     azs                  = list(string)
     cidr_block           = string
     domain               = string
+    map_public_ip_on_launch=bool
+    dns_host_name=bool
+    enable_dns_support=bool
   })
 }
 variable "SG" {

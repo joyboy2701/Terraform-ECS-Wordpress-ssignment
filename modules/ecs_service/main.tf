@@ -1,4 +1,4 @@
-resource "aws_ecs_service" "this" {
+resource "aws_ecs_service" "service" {
   name                = var.name
   cluster             = var.cluster_arn
   task_definition     = var.task_definition

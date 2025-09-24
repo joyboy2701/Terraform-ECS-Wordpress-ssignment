@@ -43,3 +43,14 @@ variable "domain" {
   description = "Domain for NAT Gateway"
   type        = string
 }
+variable "dns_host_name" {
+  description = "DNS host name enable/disable"
+  type        = bool
+}
+variable "enable_dns_support"{
+  description = "DNS support enable/disable"
+  type        = bool
+}
+variable "map_public_ip_on_launch"{
+  type=bool
+}

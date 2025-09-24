@@ -1,7 +1,7 @@
 resource "aws_vpc" "main" {
   cidr_block           = var.vpc_cidr
-  enable_dns_hostnames = true
-  enable_dns_support   = true
+  enable_dns_hostnames = var.dns_host_name
+  enable_dns_support   = var.enable_dns_support
   tags = {
     Name        = "${var.vpc_name}-${var.environment}"
     Environment = var.environment
@@ -23,7 +23,7 @@ resource "aws_subnet" "public" {
   vpc_id                  = aws_vpc.main.id
   cidr_block              = var.public_subnet_cidrs[count.index]
   availability_zone       = var.azs[count.index % length(var.azs)]
-  map_public_ip_on_launch = true
+  map_public_ip_on_launch = var.map_public_ip_on_launch
   tags = {
     Name        = "${var.vpc_name}-public-${count.index + 1}-${var.environment}"
     Environment = var.environment

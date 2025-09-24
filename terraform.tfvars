@@ -11,6 +11,9 @@ VPC = {
   }
   cidr_block = "0.0.0.0/0"
   domain     = "vpc"
+  map_public_ip_on_launch = true
+  enable_dns_support = true
+  dns_host_name = true
 
 }
 

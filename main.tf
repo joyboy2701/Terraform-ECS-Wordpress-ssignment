@@ -71,6 +71,9 @@ module "vpc" {
   private_subnet_cidrs = var.VPC.private_subnet_cidrs
   azs                  = var.VPC.azs
   domain               = var.VPC.domain
+  map_public_ip_on_launch = var.VPC.map_public_ip_on_launch
+  enable_dns_support = var.VPC.enable_dns_support
+  dns_host_name = var.VPC.dns_host_name
 }
 
 module "security_groups" {
