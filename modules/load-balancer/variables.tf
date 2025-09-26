@@ -2,7 +2,6 @@ variable "name" {
   type        = string
   description = "Name prefix for ALB and related resources"
 }
-
 variable "vpc_id" {
   type        = string
   description = "VPC ID where ALB will be deployed"

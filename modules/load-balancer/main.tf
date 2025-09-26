@@ -1,4 +1,4 @@
-resource "aws_lb" "this" {
+resource "aws_lb" "load_balancer" {
   name               = "${var.name}-alb"
   internal           = var.internal
   load_balancer_type = var.load_balancer_type # Use "application" for HTTP/S traffic
@@ -13,7 +13,7 @@ resource "aws_lb" "this" {
   }
 }
 
-resource "aws_lb_target_group" "this" {
+resource "aws_lb_target_group" "target_group" {
   name        = "${var.name}-tg"
   port        = var.target_port
   protocol    = var.protocol
@@ -34,13 +34,13 @@ resource "aws_lb_target_group" "this" {
 }
 
 
-resource "aws_lb_listener" "this" {
-  load_balancer_arn = aws_lb.this.arn
+resource "aws_lb_listener" "tcp_listner" {
+  load_balancer_arn = aws_lb.load_balancer.arn
   port              = var.target_port
   protocol          = var.protocol
 
   default_action {
     type             = var.action_type
-    target_group_arn = aws_lb_target_group.this.arn
+    target_group_arn = aws_lb_target_group.target_group.arn
   }
 }
