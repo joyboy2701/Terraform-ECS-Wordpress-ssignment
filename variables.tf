@@ -1,18 +1,18 @@
 variable "VPC" {
   description = "Configurations for VPC"
   type = object({
-    vpc_name             = string
-    vpc_cidr             = string
-    environment          = string
-    subnet_types         = map(string)
-    public_subnet_cidrs  = list(string)
-    private_subnet_cidrs = list(string)
-    azs                  = list(string)
-    cidr_block           = string
-    domain               = string
-    map_public_ip_on_launch=bool
-    dns_host_name=bool
-    enable_dns_support=bool
+    vpc_name                = string
+    vpc_cidr                = string
+    environment             = string
+    subnet_types            = map(string)
+    public_subnet_cidrs     = list(string)
+    private_subnet_cidrs    = list(string)
+    azs                     = list(string)
+    cidr_block              = string
+    domain                  = string
+    map_public_ip_on_launch = bool
+    dns_host_name           = bool
+    enable_dns_support      = bool
   })
 }
 variable "SG" {
@@ -36,6 +36,24 @@ variable "Cluster" {
   description = "Configurations for Security Groups"
   type = object({
     name = string
+  })
+}
+variable "load_balancer" {
+  description = "Configurations for load balancer"
+  type = object({
+    name                            = string
+    target_port                     = number
+    protocol                        = string
+    load_balancer_type              = string
+    target_type                     = string
+    internal                        = bool
+    enable_deletion_protection      = bool
+    idle_timeout                    = number
+    healthcheck_healthy_threshold   = number
+    healthcheck_unhealthy_threshold = number
+    healthcheck_timeout             = number
+    healthcheck_interval            = number
+    action_type                     = string
   })
 }
 variable "wordpress_task" {
@@ -88,7 +106,6 @@ variable "wordpress_service" {
     deployment_controller_type = string
   })
 }
-
 variable "mysql_service" {
   description = "MySQL ECS Service configuration"
   type = object({
@@ -101,5 +118,9 @@ variable "mysql_service" {
     deployment_maximum_percent = number
     assign_public_ip           = bool
     deployment_controller_type = string
+    load_balancer = object({
+      container_name = string
+      container_port = number
+    })
   })
 }

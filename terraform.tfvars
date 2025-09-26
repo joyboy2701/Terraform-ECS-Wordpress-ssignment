@@ -9,12 +9,28 @@ VPC = {
     public  = "public"
     private = "private"
   }
-  cidr_block = "0.0.0.0/0"
-  domain     = "vpc"
+  cidr_block              = "0.0.0.0/0"
+  domain                  = "vpc"
   map_public_ip_on_launch = true
-  enable_dns_support = true
-  dns_host_name = true
+  enable_dns_support      = true
+  dns_host_name           = true
 
+}
+
+load_balancer = {
+  name                            = "mysql-alb"
+  target_port                     = 3306
+  protocol                        = "TCP"
+  load_balancer_type              = "network"
+  target_type                     = "ip"
+  internal                        = true
+  enable_deletion_protection      = false
+  idle_timeout                    = 400
+  healthcheck_healthy_threshold   = 2
+  healthcheck_unhealthy_threshold = 2
+  healthcheck_timeout             = 5
+  healthcheck_interval            = 30
+  action_type                     = "forward"
 }
 
 key_name = "Apps-keypair"
@@ -40,10 +56,10 @@ wordpress_task = {
     WORDPRESS_DB_PASSWORD = "StrongPasswordHere"
     WORDPRESS_DB_NAME     = "wordpress"
   }
-  healthcheck_command      = ["CMD-SHELL", "curl -f http://localhost/ || exit 1"]
+  healthcheck_command      = ["CMD-SHELL", "bash -c 'until curl -f http://localhost/ ; do sleep 5; done'"]
   healthcheck_interval     = 30
   healthcheck_retries      = 5
-  healthcheck_start_period = 60
+  healthcheck_start_period = 180
   healthcheck_timeout      = 5
   cpu                      = "512"
   memory                   = "1024"
@@ -96,6 +112,8 @@ mysql_service = {
   deployment_maximum_percent = 200
   assign_public_ip           = false
   deployment_controller_type = "ECS"
+  load_balancer = {
+    container_name = "mysql"
+    container_port = 3306
+  }
 }
-
-

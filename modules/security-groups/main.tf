@@ -22,6 +22,30 @@ resource "aws_security_group" "wordpress" {
     Environment = var.environment
   }
 }
+resource "aws_security_group" "load_balancer" {
+  name        = "lb-sg-${var.environment}"
+  description = "Security group for load Balancer"
+  vpc_id      = var.vpc_id
+
+  ingress {
+    from_port   = var.mysql_port
+    to_port     = var.mysql_port
+    protocol    = var.tcp_protocol
+    cidr_blocks = [var.cidr_block]
+  }
+
+  egress {
+    from_port   = var.all_ports
+    to_port     = var.all_ports
+    protocol    = var.protocol_all
+    cidr_blocks = [var.cidr_block]
+  }
+
+  tags = {
+    Name        = "lb-sg-${var.environment}"
+    Environment = var.environment
+  }
+}
 
 resource "aws_security_group" "database" {
   name        = "database-sg-${var.environment}"
@@ -33,7 +57,7 @@ resource "aws_security_group" "database" {
     from_port       = var.mysql_port
     to_port         = var.mysql_port
     protocol        = var.tcp_protocol
-    security_groups = [aws_security_group.wordpress.id] # Use .id and security_groups parameter
+    security_groups = [aws_security_group.load_balancer.id] # Use .id and security_groups parameter
   }
 
   egress {

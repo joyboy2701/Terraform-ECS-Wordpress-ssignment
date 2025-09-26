@@ -69,3 +69,12 @@ variable "deployment_controller_type" {
   type        = string
   default     = "LATEST"
 }
+variable "load_balancer" {
+  description = "Optional load balancer configuration for ECS service"
+  type = object({
+    target_group_arn = string
+    container_name   = string
+    container_port   = number
+  })
+  default = null
+}

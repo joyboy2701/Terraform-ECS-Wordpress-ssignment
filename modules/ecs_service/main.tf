@@ -19,6 +19,14 @@ resource "aws_ecs_service" "service" {
     security_groups  = var.security_groups
     assign_public_ip = var.assign_public_ip
   }
+  dynamic "load_balancer" {
+    for_each = var.load_balancer == null ? [] : [var.load_balancer]
+    content {
+      target_group_arn = load_balancer.value.target_group_arn
+      container_name   = load_balancer.value.container_name
+      container_port   = load_balancer.value.container_port
+    }
+  }
   lifecycle {
     ignore_changes = [task_definition] # allows updating TD without forcing redeploy
   }

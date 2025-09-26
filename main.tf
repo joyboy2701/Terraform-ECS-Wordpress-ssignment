@@ -21,59 +21,21 @@ resource "aws_iam_role_policy_attachment" "ecs_task_execution_role_policy" {
   policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonECSTaskExecutionRolePolicy"
 }
 
-resource "null_resource" "mysql_ip_lookup" {
-  depends_on = [module.ecs_service_mysql]
-
-  provisioner "local-exec" {
-    command = <<EOT
-      echo "Waiting for MySQL ECS service to become stable..."
-      aws ecs wait services-stable \
-        --cluster ${module.ecs_cluster.cluster_arn} \
-        --services ${module.ecs_service_mysql.service_name}
-
-      echo "Service is stable. Fetching IP..."
-      task_arn=$(aws ecs list-tasks \
-        --cluster ${module.ecs_cluster.cluster_arn} \
-        --service-name ${module.ecs_service_mysql.service_name} \
-        --desired-status RUNNING \
-        --query "taskArns[0]" --output text)
-
-      mysql_ip=$(aws ecs describe-tasks \
-        --cluster ${module.ecs_cluster.cluster_arn} \
-        --tasks $task_arn \
-        --query "tasks[0].attachments[0].details[?name=='privateIPv4Address'].value" \
-        --output text)
-
-      echo $mysql_ip > ${path.root}/mysql_ip.txt
-
-    EOT
-  }
-}
-
-data "local_file" "mysql_ip" {
-  depends_on = [null_resource.mysql_ip_lookup]
-  filename   = "${path.root}/mysql_ip.txt"
-}
-
-locals {
-  mysql_private_ip = trimspace(data.local_file.mysql_ip.content)
-}
-
 module "vpc" {
 
-  source               = "./modules/vpc"
-  vpc_name             = var.VPC.vpc_name
-  vpc_cidr             = var.VPC.vpc_cidr
-  environment          = var.VPC.environment
-  subnet_types         = var.VPC.subnet_types
-  cidr_block           = var.VPC.cidr_block
-  public_subnet_cidrs  = var.VPC.public_subnet_cidrs
-  private_subnet_cidrs = var.VPC.private_subnet_cidrs
-  azs                  = var.VPC.azs
-  domain               = var.VPC.domain
+  source                  = "./modules/vpc"
+  vpc_name                = var.VPC.vpc_name
+  vpc_cidr                = var.VPC.vpc_cidr
+  environment             = var.VPC.environment
+  subnet_types            = var.VPC.subnet_types
+  cidr_block              = var.VPC.cidr_block
+  public_subnet_cidrs     = var.VPC.public_subnet_cidrs
+  private_subnet_cidrs    = var.VPC.private_subnet_cidrs
+  azs                     = var.VPC.azs
+  domain                  = var.VPC.domain
   map_public_ip_on_launch = var.VPC.map_public_ip_on_launch
-  enable_dns_support = var.VPC.enable_dns_support
-  dns_host_name = var.VPC.dns_host_name
+  enable_dns_support      = var.VPC.enable_dns_support
+  dns_host_name           = var.VPC.dns_host_name
 }
 
 module "security_groups" {
@@ -86,6 +48,26 @@ module "security_groups" {
   environment  = var.SG.environment
   http_port    = var.SG.http_port
   mysql_port   = var.SG.mysql_port
+}
+module "load_balancer" {
+  source = "./modules/load-balancer"
+
+  name                            = var.load_balancer.name
+  vpc_id                          = module.vpc.vpc_id
+  subnet_ids                      = module.vpc.private_subnet_ids
+  security_group_ids              = [module.security_groups.alb_sg_id]
+  target_port                     = var.mysql_task.container_port
+  protocol                        = var.load_balancer.protocol
+  load_balancer_type              = var.load_balancer.load_balancer_type
+  target_type                     = var.load_balancer.target_type
+  internal                        = var.load_balancer.internal
+  enable_deletion_protection      = var.load_balancer.enable_deletion_protection
+  idle_timeout                    = var.load_balancer.idle_timeout
+  healthcheck_healthy_threshold   = var.load_balancer.healthcheck_healthy_threshold
+  healthcheck_unhealthy_threshold = var.load_balancer.healthcheck_unhealthy_threshold
+  healthcheck_interval            = var.load_balancer.healthcheck_interval
+  action_type                     = var.load_balancer.action_type
+  healthcheck_healthy_timeout     = var.load_balancer.healthcheck_timeout
 }
 
 module "td_mysql" {
@@ -117,6 +99,12 @@ module "ecs_service_mysql" {
   security_groups            = [module.security_groups.database_sg_id]
   assign_public_ip           = var.mysql_service.assign_public_ip
   deployment_controller_type = var.mysql_service.deployment_controller_type
+
+  load_balancer = {
+    target_group_arn = module.load_balancer.target_group_arn
+    container_name   = var.mysql_task.name
+    container_port   = var.mysql_task.container_port
+  }
 }
 
 module "ecs_cluster" {
@@ -125,8 +113,8 @@ module "ecs_cluster" {
 }
 
 module "td_wordpress" {
-  source     = "./modules/task_definition"
-  depends_on = [null_resource.mysql_ip_lookup]
+  source = "./modules/task_definition"
+  # depends_on = [null_resource.mysql_ip_lookup]
 
   name            = var.wordpress_task.name
   container_image = var.wordpress_task.container_image
@@ -134,7 +122,7 @@ module "td_wordpress" {
   environment = merge(
     var.wordpress_task.environment,
     {
-      WORDPRESS_DB_HOST = "${local.mysql_private_ip}:${var.mysql_task.container_port}"
+      WORDPRESS_DB_HOST = "${module.load_balancer.alb_dns_name}"
     }
   )
   healthcheck_command      = var.wordpress_task.healthcheck_command
@@ -160,4 +148,5 @@ module "ecs_service_wordpress" {
   security_groups            = [module.security_groups.wordpress_sg_id]
   assign_public_ip           = var.wordpress_service.assign_public_ip
   deployment_controller_type = var.wordpress_service.deployment_controller_type
+  load_balancer              = null
 }
