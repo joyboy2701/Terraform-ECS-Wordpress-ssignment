@@ -38,7 +38,34 @@ variable "launch_type" {
 variable "Cluster" {
   description = "Configurations for Security Groups"
   type = object({
+    
     name = string
+
+    task_definition_name     = string
+    container_image          = string
+    container_port           = number
+    environment              = map(string)
+    healthcheck_command      = list(string)
+    healthcheck_interval     = number
+    healthcheck_retries      = number
+    healthcheck_start_period = number
+    healthcheck_timeout      = number
+    cpu                      = string
+    memory                   = string
+    aws_region               = string
+    requires_compatibilities = optional(list(string))
+
+    service_name               = string
+    desired_count              = number
+    scheduling_strategy        = string
+    deployment_minimum_healthy = number
+    deployment_maximum_percent = number
+    assign_public_ip           = bool
+    deployment_controller_type = string
+    load_balancer = object({
+      container_name = string
+      container_port = number
+    })
   })
 }
 variable "load_balancer" {
@@ -59,72 +86,72 @@ variable "load_balancer" {
     action_type                     = string
   })
 }
-variable "wordpress_task" {
-  type = object({
-    name                     = string
-    container_image          = string
-    container_port           = number
-    environment              = map(string)
-    healthcheck_command      = list(string)
-    healthcheck_interval     = number
-    healthcheck_retries      = number
-    healthcheck_start_period = number
-    healthcheck_timeout      = number
-    cpu                      = string
-    memory                   = string
-    aws_region               = string
-    requires_compatibilities = optional(list(string))
+# variable "wordpress_task" {
+#   type = object({
+#     name                     = string
+#     container_image          = string
+#     container_port           = number
+#     environment              = map(string)
+#     healthcheck_command      = list(string)
+#     healthcheck_interval     = number
+#     healthcheck_retries      = number
+#     healthcheck_start_period = number
+#     healthcheck_timeout      = number
+#     cpu                      = string
+#     memory                   = string
+#     aws_region               = string
+#     requires_compatibilities = optional(list(string))
 
 
-  })
-}
+#   })
+# }
 
-variable "mysql_task" {
-  type = object({
-    name                     = string
-    container_image          = string
-    container_port           = number
-    environment              = map(string)
-    healthcheck_command      = list(string)
-    healthcheck_interval     = number
-    healthcheck_retries      = number
-    healthcheck_start_period = number
-    healthcheck_timeout      = number
-    cpu                      = string
-    memory                   = string
-    aws_region               = string
-    requires_compatibilities = optional(list(string))
+# variable "mysql_task" {
+#   type = object({
+#     name                     = string
+#     container_image          = string
+#     container_port           = number
+#     environment              = map(string)
+#     healthcheck_command      = list(string)
+#     healthcheck_interval     = number
+#     healthcheck_retries      = number
+#     healthcheck_start_period = number
+#     healthcheck_timeout      = number
+#     cpu                      = string
+#     memory                   = string
+#     aws_region               = string
+#     requires_compatibilities = optional(list(string))
 
-  })
-}
-variable "wordpress_service" {
-  description = "WordPress ECS Service configuration"
-  type = object({
-    name                       = string
-    desired_count              = number
-    scheduling_strategy        = string
-    deployment_minimum_healthy = number
-    deployment_maximum_percent = number
-    assign_public_ip           = bool
-    deployment_controller_type = string
-  })
-}
-variable "mysql_service" {
-  description = "MySQL ECS Service configuration"
-  type = object({
-    name                       = string
-    desired_count              = number
-    scheduling_strategy        = string
-    deployment_minimum_healthy = number
-    deployment_maximum_percent = number
-    assign_public_ip           = bool
-    deployment_controller_type = string
-    load_balancer = object({
-      container_name = string
-      container_port = number
-    })
-  })
-}
+#   })
+# }
+# variable "wordpress_service" {
+#   description = "WordPress ECS Service configuration"
+#   type = object({
+#     name                       = string
+#     desired_count              = number
+#     scheduling_strategy        = string
+#     deployment_minimum_healthy = number
+#     deployment_maximum_percent = number
+#     assign_public_ip           = bool
+#     deployment_controller_type = string
+#   })
+# }
+# variable "mysql_service" {
+#   description = "MySQL ECS Service configuration"
+#   type = object({
+#     name                       = string
+#     desired_count              = number
+#     scheduling_strategy        = string
+#     deployment_minimum_healthy = number
+#     deployment_maximum_percent = number
+#     assign_public_ip           = bool
+#     deployment_controller_type = string
+#     load_balancer = object({
+#       container_name = string
+#       container_port = number
+#     })
+#   })
+# }
 variable "ecs_ec2_capacity" {
   description = "EC2 capacity configuration for ECS cluster (used only if launch_type = EC2)"
   type = object({

@@ -92,3 +92,27 @@ resource "aws_security_group" "ecs_instance" {
     cidr_blocks = ["0.0.0.0/0"]
   }
 }
+resource "aws_security_group" "rds" {
+  name        = "rds-sg-${var.environment}"
+  description = "Security group for RDS"
+  vpc_id      = var.vpc_id
+
+  ingress {
+    from_port       = var.mysql_port
+    to_port         = var.mysql_port
+    protocol        = var.tcp_protocol
+    security_groups = [aws_security_group.wordpress.id]
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  tags = {
+    Name        = "rds-sg-${var.environment}"
+    Environment = var.environment
+  }
+}

@@ -1,6 +1,5 @@
 locals {
   is_fargate = var.launch_type == "FARGATE"
-  # For EC2 tasks, set memoryReservation if provided, else use memory
   container_memory = local.is_fargate ? var.memory : (var.memoryReservation != null ? var.memoryReservation : var.memory)
 }
 

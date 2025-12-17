@@ -57,7 +57,7 @@ module "load_balancer" {
   vpc_id                          = module.vpc.vpc_id
   subnet_ids                      = module.vpc.private_subnet_ids
   security_group_ids              = [module.security_groups.alb_sg_id]
-  target_port                     = var.mysql_task.container_port
+  target_port                     = var.Cluster.container_port
   protocol                        = var.load_balancer.protocol
   load_balancer_type              = var.load_balancer.load_balancer_type
   target_type                     = var.load_balancer.target_type
@@ -71,88 +71,120 @@ module "load_balancer" {
   healthcheck_healthy_timeout     = var.load_balancer.healthcheck_timeout
 }
 
-module "td_mysql" {
-  source = "./modules/task_definition"
+# module "td_mysql" {
+#   source = "./modules/task_definition"
 
-  name                     = var.mysql_task.name
-  container_image          = var.mysql_task.container_image
-  container_port           = var.mysql_task.container_port
-  environment              = var.mysql_task.environment
-  healthcheck_command      = var.mysql_task.healthcheck_command
-  healthcheck_interval     = var.mysql_task.healthcheck_interval
-  healthcheck_retries      = var.mysql_task.healthcheck_retries
-  healthcheck_start_period = var.mysql_task.healthcheck_start_period
-  healthcheck_timeout      = var.mysql_task.healthcheck_timeout
-  cpu                      = var.mysql_task.cpu
-  memory                   = var.mysql_task.memory
-  aws_region               = var.mysql_task.aws_region
-  execution_role_arn       = aws_iam_role.ecs_task_execution_role.arn
-  requires_compatibilities = var.mysql_task.requires_compatibilities
-  launch_type              = var.launch_type
-}
+#   name                     = var.mysql_task.name
+#   container_image          = var.mysql_task.container_image
+#   container_port           = var.mysql_task.container_port
+#   environment              = var.mysql_task.environment
+#   healthcheck_command      = var.mysql_task.healthcheck_command
+#   healthcheck_interval     = var.mysql_task.healthcheck_interval
+#   healthcheck_retries      = var.mysql_task.healthcheck_retries
+#   healthcheck_start_period = var.mysql_task.healthcheck_start_period
+#   healthcheck_timeout      = var.mysql_task.healthcheck_timeout
+#   cpu                      = var.mysql_task.cpu
+#   memory                   = var.mysql_task.memory
+#   aws_region               = var.mysql_task.aws_region
+#   execution_role_arn       = aws_iam_role.ecs_task_execution_role.arn
+#   requires_compatibilities = var.mysql_task.requires_compatibilities
+#   launch_type              = var.launch_type
+# }
 
-module "ecs_service_mysql" {
-  source                     = "./modules/ecs_service"
-  name                       = var.mysql_service.name
-  cluster_arn                = module.ecs_cluster.cluster_arn
-  task_definition            = module.td_mysql.task_definition_arn
-  desired_count              = var.mysql_service.desired_count
-  subnets                    = module.vpc.private_subnet_ids
-  security_groups            = [module.security_groups.database_sg_id]
-  assign_public_ip           = var.mysql_service.assign_public_ip
-  deployment_controller_type = var.mysql_service.deployment_controller_type
+# module "ecs_service_mysql" {
+#   source                     = "./modules/ecs_service"
+#   name                       = var.mysql_service.name
+#   cluster_arn                = module.ecs_cluster.cluster_arn
+#   task_definition            = module.td_mysql.task_definition_arn
+#   desired_count              = var.mysql_service.desired_count
+#   subnets                    = module.vpc.private_subnet_ids
+#   security_groups            = [module.security_groups.database_sg_id]
+#   assign_public_ip           = var.mysql_service.assign_public_ip
+#   deployment_controller_type = var.mysql_service.deployment_controller_type
 
-  load_balancer = {
-    target_group_arn = module.load_balancer.target_group_arn
-    container_name   = var.mysql_task.name
-    container_port   = var.mysql_task.container_port
-  }
-}
+#   load_balancer = {
+#     target_group_arn = module.load_balancer.target_group_arn
+#     container_name   = var.mysql_task.name
+#     container_port   = var.mysql_task.container_port
+#   }
+# }
 
 module "ecs_cluster" {
   source       = "./modules/ecs_cluster"
   cluster_name = var.Cluster.name
   launch_type  = var.launch_type
-}
 
-module "td_wordpress" {
-  source = "./modules/task_definition"
-
-  name            = var.wordpress_task.name
-  container_image = var.wordpress_task.container_image
-  container_port  = var.wordpress_task.container_port
+  task_definition_name = var.Cluster.task_definition_name
+  container_image = var.Cluster.container_image
+  container_port  = var.Cluster.container_port
   environment = merge(
-    var.wordpress_task.environment,
+    var.Cluster.environment,
     {
       WORDPRESS_DB_HOST = "${module.load_balancer.alb_dns_name}"
     }
   )
-  healthcheck_command      = var.wordpress_task.healthcheck_command
-  healthcheck_interval     = var.wordpress_task.healthcheck_interval
-  healthcheck_retries      = var.wordpress_task.healthcheck_retries
-  healthcheck_start_period = var.wordpress_task.healthcheck_start_period
-  healthcheck_timeout      = var.wordpress_task.healthcheck_timeout
-  cpu                      = var.wordpress_task.cpu
-  memory                   = var.wordpress_task.memory
-  aws_region               = var.wordpress_task.aws_region
+  healthcheck_command      = var.Cluster.healthcheck_command
+  healthcheck_interval     = var.Cluster.healthcheck_interval
+  healthcheck_retries      = var.Cluster.healthcheck_retries
+  healthcheck_start_period = var.Cluster.healthcheck_start_period
+  healthcheck_timeout      = var.Cluster.healthcheck_timeout
+  cpu                      = var.Cluster.cpu
+  memory                   = var.Cluster.memory
+  aws_region               = var.Cluster.aws_region
   execution_role_arn       = aws_iam_role.ecs_task_execution_role.arn
-  requires_compatibilities = var.wordpress_task.requires_compatibilities
-  launch_type              = var.launch_type
+  requires_compatibilities = var.Cluster.requires_compatibilities
 
-}
 
-module "ecs_service_wordpress" {
-  source                     = "./modules/ecs_service"
-  name                       = var.wordpress_service.name
+  service_name = var.Cluster.service_name
   cluster_arn                = module.ecs_cluster.cluster_arn
-  task_definition            = module.td_wordpress.task_definition_arn
-  desired_count              = var.wordpress_service.desired_count
+  task_definition            = module.ecs_cluster.task_definition_arn
+  desired_count              = var.Cluster.desired_count
   subnets                    = module.vpc.public_subnet_ids
   security_groups            = [module.security_groups.wordpress_sg_id]
-  assign_public_ip           = var.wordpress_service.assign_public_ip
-  deployment_controller_type = var.wordpress_service.deployment_controller_type
+  assign_public_ip           = var.Cluster.assign_public_ip
+  deployment_controller_type = var.Cluster.deployment_controller_type
   load_balancer              = null
+  
 }
+
+# module "td_wordpress" {
+#   source = "./modules/task_definition"
+
+#   name            = var.wordpress_task.name
+#   container_image = var.wordpress_task.container_image
+#   container_port  = var.wordpress_task.container_port
+#   environment = merge(
+#     var.wordpress_task.environment,
+#     {
+#       WORDPRESS_DB_HOST = "${module.load_balancer.alb_dns_name}"
+#     }
+#   )
+#   healthcheck_command      = var.wordpress_task.healthcheck_command
+#   healthcheck_interval     = var.wordpress_task.healthcheck_interval
+#   healthcheck_retries      = var.wordpress_task.healthcheck_retries
+#   healthcheck_start_period = var.wordpress_task.healthcheck_start_period
+#   healthcheck_timeout      = var.wordpress_task.healthcheck_timeout
+#   cpu                      = var.wordpress_task.cpu
+#   memory                   = var.wordpress_task.memory
+#   aws_region               = var.wordpress_task.aws_region
+#   execution_role_arn       = aws_iam_role.ecs_task_execution_role.arn
+#   requires_compatibilities = var.wordpress_task.requires_compatibilities
+#   launch_type              = var.launch_type
+
+# }
+
+# module "ecs_service_wordpress" {
+#   source                     = "./modules/ecs_service"
+#   name                       = var.wordpress_service.name
+#   cluster_arn                = module.ecs_cluster.cluster_arn
+#   task_definition            = module.td_wordpress.task_definition_arn
+#   desired_count              = var.wordpress_service.desired_count
+#   subnets                    = module.vpc.public_subnet_ids
+#   security_groups            = [module.security_groups.wordpress_sg_id]
+#   assign_public_ip           = var.wordpress_service.assign_public_ip
+#   deployment_controller_type = var.wordpress_service.deployment_controller_type
+#   load_balancer              = null
+# }
 module "ecs_ec2_capacity" {
   count = var.launch_type == "EC2" ? 1 : 0
 
