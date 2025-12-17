@@ -48,6 +48,7 @@ module "security_groups" {
   environment  = var.SG.environment
   http_port    = var.SG.http_port
   mysql_port   = var.SG.mysql_port
+  launch_type  = var.launch_type
 }
 module "load_balancer" {
   source = "./modules/load-balancer"
@@ -87,6 +88,7 @@ module "td_mysql" {
   aws_region               = var.mysql_task.aws_region
   execution_role_arn       = aws_iam_role.ecs_task_execution_role.arn
   requires_compatibilities = var.mysql_task.requires_compatibilities
+  launch_type              = var.launch_type
 }
 
 module "ecs_service_mysql" {
@@ -110,11 +112,11 @@ module "ecs_service_mysql" {
 module "ecs_cluster" {
   source       = "./modules/ecs_cluster"
   cluster_name = var.Cluster.name
+  launch_type  = var.launch_type
 }
 
 module "td_wordpress" {
   source = "./modules/task_definition"
-  # depends_on = [null_resource.mysql_ip_lookup]
 
   name            = var.wordpress_task.name
   container_image = var.wordpress_task.container_image
@@ -135,6 +137,7 @@ module "td_wordpress" {
   aws_region               = var.wordpress_task.aws_region
   execution_role_arn       = aws_iam_role.ecs_task_execution_role.arn
   requires_compatibilities = var.wordpress_task.requires_compatibilities
+  launch_type              = var.launch_type
 
 }
 
@@ -149,4 +152,20 @@ module "ecs_service_wordpress" {
   assign_public_ip           = var.wordpress_service.assign_public_ip
   deployment_controller_type = var.wordpress_service.deployment_controller_type
   load_balancer              = null
+}
+module "ecs_ec2_capacity" {
+  count = var.launch_type == "EC2" ? 1 : 0
+
+  source          = "./modules/ecs_ec2_capacity"
+  cluster_name    = var.Cluster.name
+  subnets         = module.vpc.private_subnet_ids
+  security_groups = [module.security_groups.ecs_instance_sg_id]
+
+  instance_type    = var.ecs_ec2_capacity.instance_type
+  desired_capacity = var.ecs_ec2_capacity.desired_capacity
+  min_size         = var.ecs_ec2_capacity.min_size
+  max_size         = var.ecs_ec2_capacity.max_size
+  launch_type      = var.launch_type
+
+  depends_on = [module.ecs_cluster]
 }

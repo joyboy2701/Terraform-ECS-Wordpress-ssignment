@@ -36,3 +36,6 @@ variable "mysql_port" {
   description = "VPC CIDR block"
   type        = number
 }
+variable "launch_type" {
+  type = string
+}

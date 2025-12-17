@@ -47,6 +47,9 @@ SG = {
 Cluster = {
   name = "happy-wordpress"
 }
+
+launch_type = "FARGATE"
+
 wordpress_task = {
   name            = "wordpress"
   container_image = "wordpress:latest"
@@ -61,10 +64,10 @@ wordpress_task = {
   healthcheck_retries      = 5
   healthcheck_start_period = 180
   healthcheck_timeout      = 5
-  cpu                      = "512"
-  memory                   = "1024"
+  cpu                      = 512
+  memory                   = 1024
   aws_region               = "us-east-1"
-  requires_compatibilities = ["FARGATE"]
+  requires_compatibilities = ["FARGATE", "EC2"]
 }
 
 mysql_task = {
@@ -82,17 +85,16 @@ mysql_task = {
   healthcheck_retries      = 5
   healthcheck_start_period = 120
   healthcheck_timeout      = 5
-  cpu                      = "512"
-  memory                   = "1024"
+  cpu                      = 512
+  memory                   = 1024
   aws_region               = "us-east-1"
-  requires_compatibilities = ["FARGATE"]
-
+  requires_compatibilities = ["FARGATE", "EC2"]
 }
+
 # WordPress service
 wordpress_service = {
   name                       = "wordpress-service"
   desired_count              = 1
-  launch_type                = "FARGATE"
   platform_version           = "LATEST"
   scheduling_strategy        = "REPLICA"
   deployment_minimum_healthy = 100
@@ -105,7 +107,6 @@ wordpress_service = {
 mysql_service = {
   name                       = "mysql-service"
   desired_count              = 1
-  launch_type                = "FARGATE"
   platform_version           = "LATEST"
   scheduling_strategy        = "REPLICA"
   deployment_minimum_healthy = 100
@@ -116,4 +117,10 @@ mysql_service = {
     container_name = "mysql"
     container_port = 3306
   }
+}
+ecs_ec2_capacity = {
+  instance_type    = "t2.micro"
+  desired_capacity = 2
+  min_size         = 1
+  max_size         = 3
 }

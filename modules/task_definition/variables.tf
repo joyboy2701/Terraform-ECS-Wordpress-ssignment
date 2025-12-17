@@ -75,3 +75,11 @@ variable "requires_compatibilities" {
   description = "The launch types required by the task definition (e.g., FARGATE, EC2)"
   type        = list(string)
 }
+variable "launch_type" {
+  type = string
+}
+variable "memoryReservation" {
+  type        = string
+  default     = null
+  description = "Optional soft memory limit for EC2 tasks"
+}

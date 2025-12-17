@@ -32,6 +32,9 @@ variable "key_name" {
   type        = string
   sensitive   = true
 }
+variable "launch_type" {
+  type = string
+}
 variable "Cluster" {
   description = "Configurations for Security Groups"
   type = object({
@@ -70,7 +73,8 @@ variable "wordpress_task" {
     cpu                      = string
     memory                   = string
     aws_region               = string
-    requires_compatibilities = list(string)
+    requires_compatibilities = optional(list(string))
+
 
   })
 }
@@ -89,7 +93,8 @@ variable "mysql_task" {
     cpu                      = string
     memory                   = string
     aws_region               = string
-    requires_compatibilities = list(string)
+    requires_compatibilities = optional(list(string))
+
   })
 }
 variable "wordpress_service" {
@@ -97,8 +102,6 @@ variable "wordpress_service" {
   type = object({
     name                       = string
     desired_count              = number
-    launch_type                = string
-    platform_version           = string
     scheduling_strategy        = string
     deployment_minimum_healthy = number
     deployment_maximum_percent = number
@@ -111,8 +114,6 @@ variable "mysql_service" {
   type = object({
     name                       = string
     desired_count              = number
-    launch_type                = string
-    platform_version           = string
     scheduling_strategy        = string
     deployment_minimum_healthy = number
     deployment_maximum_percent = number
@@ -123,4 +124,14 @@ variable "mysql_service" {
       container_port = number
     })
   })
+}
+variable "ecs_ec2_capacity" {
+  description = "EC2 capacity configuration for ECS cluster (used only if launch_type = EC2)"
+  type = object({
+    instance_type    = string
+    desired_capacity = number
+    min_size         = number
+    max_size         = number
+  })
+  default = null
 }

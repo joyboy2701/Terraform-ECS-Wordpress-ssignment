@@ -72,3 +72,23 @@ resource "aws_security_group" "database" {
     Environment = var.environment
   }
 }
+resource "aws_security_group" "ecs_instance" {
+  count       = var.launch_type == "EC2" ? 1 : 0
+  name        = "ecs-instance-sg-${var.environment}"
+  description = "Security group for ECS EC2 instances"
+  vpc_id      = var.vpc_id
+
+  ingress {
+    from_port       = var.http_port
+    to_port         = var.http_port
+    protocol        = var.tcp_protocol
+    security_groups = [aws_security_group.load_balancer.id]
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+}

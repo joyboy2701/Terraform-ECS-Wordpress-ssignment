@@ -1,10 +1,17 @@
+locals {
+  is_fargate = var.launch_type == "FARGATE"
+}
+
 resource "aws_ecs_service" "service" {
-  name                = var.name
-  cluster             = var.cluster_arn
-  task_definition     = var.task_definition
-  desired_count       = var.desired_count
-  launch_type         = var.launch_type
-  platform_version    = var.platform_version
+  name            = var.name
+  cluster         = var.cluster_arn
+  task_definition = var.task_definition
+  desired_count   = var.desired_count
+  launch_type     = var.launch_type
+
+  # ✅ Only for Fargate
+  platform_version = local.is_fargate ? var.platform_version : null
+
   scheduling_strategy = var.scheduling_strategy
 
   deployment_controller {
@@ -19,6 +26,7 @@ resource "aws_ecs_service" "service" {
     security_groups  = var.security_groups
     assign_public_ip = var.assign_public_ip
   }
+
   dynamic "load_balancer" {
     for_each = var.load_balancer == null ? [] : [var.load_balancer]
     content {
@@ -27,7 +35,8 @@ resource "aws_ecs_service" "service" {
       container_port   = load_balancer.value.container_port
     }
   }
+
   lifecycle {
-    ignore_changes = [task_definition] # allows updating TD without forcing redeploy
+    ignore_changes = [task_definition]
   }
 }
