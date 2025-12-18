@@ -25,4 +25,22 @@ variable "max_size" {
 }
 variable "launch_type" {
   type = string
-}   
+}
+variable "ecs_ami_id" {
+  type = string
+}
+variable "managed_termination_protection" {
+  type = string
+}
+variable "maximum_scaling_step_size" {
+  type = number
+}
+variable "target_capacity" {
+  type = number
+}
+variable "minimum_scaling_step_size" {
+  type = number
+}
+variable "managed_scaling_status" {
+  type = string
+}

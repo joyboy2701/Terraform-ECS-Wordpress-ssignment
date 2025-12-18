@@ -47,30 +47,30 @@ variable "aws_region" {
   type = string
 }
 
-variable "healthcheck_command" {
-  type    = list(string)
-  default = []
-}
+# variable "healthcheck_command" {
+#   type    = list(string)
+#   default = []
+# }
 
-variable "healthcheck_interval" {
-  type    = number
-  default = 30
-}
+# variable "healthcheck_interval" {
+#   type    = number
+#   default = 30
+# }
 
-variable "healthcheck_retries" {
-  type    = number
-  default = 5
-}
+# variable "healthcheck_retries" {
+#   type    = number
+#   default = 5
+# }
 
-variable "healthcheck_start_period" {
-  type    = number
-  default = 120
-}
+# variable "healthcheck_start_period" {
+#   type    = number
+#   default = 120
+# }
 
-variable "healthcheck_timeout" {
-  type    = number
-  default = 10
-}
+# variable "healthcheck_timeout" {
+#   type    = number
+#   default = 10
+# }
 variable "requires_compatibilities" {
   description = "The launch types required by the task definition (e.g., FARGATE, EC2)"
   type        = list(string)

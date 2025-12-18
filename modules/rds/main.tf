@@ -1,22 +1,22 @@
 resource "aws_db_subnet_group" "this" {
-  name       = "rds-subnet-group"
+  name       = var.db_subnet_group_name
   subnet_ids = var.private_subnet_ids
 }
 resource "aws_db_instance" "this" {
-  identifier = "app-db"
+  identifier = var.db_instance_identifier
 
   engine         = var.engine
   engine_version = var.engine_version
   instance_class = var.instance_class
 
-  allocated_storage = 20
+  allocated_storage = var.allocated_storage
   db_name           = var.db_name
   username          = var.db_username
   password          = var.db_password
 
   db_subnet_group_name   = aws_db_subnet_group.this.name
-  vpc_security_group_ids = [aws_security_group.rds.id]
+  vpc_security_group_ids = [var.rds_sg_id]
 
-  publicly_accessible = false
-  skip_final_snapshot = true
+  publicly_accessible = var.publicly_accessible
+  skip_final_snapshot = var.skip_final_snapshot
 }

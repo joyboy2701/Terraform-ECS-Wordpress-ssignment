@@ -21,6 +21,8 @@ resource "aws_lb_target_group" "target_group" {
   target_type = var.target_type # ECS tasks with awsvpc network mode
 
   health_check {
+    path                = var.healthCheck_path
+    matcher             = var.matcher
     interval            = var.healthcheck_interval
     port                = var.target_port
     protocol            = var.protocol

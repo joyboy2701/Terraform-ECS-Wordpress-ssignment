@@ -67,3 +67,9 @@ variable "healthcheck_interval" {
 variable "action_type" {
   type = string
 }
+variable "healthCheck_path" {
+  type = string
+}
+variable "matcher" {
+  type = string
+}

@@ -1,16 +1,6 @@
-data "aws_ami" "ecs" {
-  most_recent = true
-  owners      = ["amazon"]
-
-  filter {
-    name   = "name"
-    values = ["amzn2-ami-ecs-hvm-*-x86_64-ebs"]
-  }
-}
-
 resource "aws_iam_role" "ecs_instance_role" {
-     count = var.launch_type == "EC2" ? 1 : 0
-  name = "${var.cluster_name}-ecs-instance-role"
+  count = var.launch_type == "EC2" ? 1 : 0
+  name  = "${var.cluster_name}-ecs-instance-role"
 
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
@@ -23,23 +13,25 @@ resource "aws_iam_role" "ecs_instance_role" {
 }
 
 resource "aws_iam_role_policy_attachment" "ecs" {
+  count      = var.launch_type == "EC2" ? 1 : 0
   role       = aws_iam_role.ecs_instance_role[0].name
   policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonEC2ContainerServiceforEC2Role"
 }
 
 resource "aws_iam_instance_profile" "ecs" {
-  name = "${var.cluster_name}-ecs-instance-profile"
-  role = aws_iam_role.ecs_instance_role[0].name
+  count = var.launch_type == "EC2" ? 1 : 0
+  name  = "${var.cluster_name}-ecs-instance-profile"
+  role  = aws_iam_role.ecs_instance_role[0].name
 }
 
 resource "aws_launch_template" "ecs" {
-    count = var.launch_type == "EC2" ? 1 : 0
+  count         = var.launch_type == "EC2" ? 1 : 0
   name_prefix   = "${var.cluster_name}-ecs-"
-  image_id      = data.aws_ami.ecs.id
+  image_id      = var.ecs_ami_id
   instance_type = var.instance_type
 
   iam_instance_profile {
-    name = aws_iam_instance_profile.ecs.name
+    name = aws_iam_instance_profile.ecs[0].name
   }
 
   user_data = base64encode(<<EOF
@@ -54,7 +46,7 @@ EOF
 }
 
 resource "aws_autoscaling_group" "ecs" {
-    count = var.launch_type == "EC2" ? 1 : 0
+  count            = var.launch_type == "EC2" ? 1 : 0
   min_size         = var.min_size
   max_size         = var.max_size
   desired_capacity = var.desired_capacity
@@ -75,12 +67,11 @@ resource "aws_ecs_capacity_provider" "this" {
     auto_scaling_group_arn = aws_autoscaling_group.ecs[0].arn
 
     managed_scaling {
-      status                    = "ENABLED"
-      target_capacity           = 100
-      minimum_scaling_step_size = 1
-      maximum_scaling_step_size = 1000
+      status                    = var.managed_scaling_status
+      target_capacity           = var.target_capacity
+      minimum_scaling_step_size = var.minimum_scaling_step_size
+      maximum_scaling_step_size = var.maximum_scaling_step_size
     }
-
-    managed_termination_protection = "DISABLED"
+    managed_termination_protection = var.managed_termination_protection
   }
 }

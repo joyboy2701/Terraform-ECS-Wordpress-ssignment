@@ -1,5 +1,5 @@
 locals {
-  is_fargate = var.launch_type == "FARGATE"
+  is_fargate       = var.launch_type == "FARGATE"
   container_memory = local.is_fargate ? var.memory : (var.memoryReservation != null ? var.memoryReservation : var.memory)
 }
 
@@ -8,7 +8,6 @@ resource "aws_ecs_task_definition" "task_defination" {
   network_mode             = "awsvpc"
   requires_compatibilities = [var.launch_type]
 
-  # ✅ Only required for Fargate
   cpu    = local.is_fargate ? var.cpu : tonumber(var.cpu) # optional for EC2
   memory = local.is_fargate ? var.memory : tonumber(local.container_memory)
 
@@ -34,13 +33,13 @@ resource "aws_ecs_task_definition" "task_defination" {
         }
       ]
 
-      healthCheck = length(var.healthcheck_command) > 0 ? {
-        command     = var.healthcheck_command
-        interval    = var.healthcheck_interval
-        retries     = var.healthcheck_retries
-        startPeriod = var.healthcheck_start_period
-        timeout     = var.healthcheck_timeout
-      } : null
+      # healthCheck = length(var.healthcheck_command) > 0 ? {
+      #   command     = var.healthcheck_command
+      #   interval    = var.healthcheck_interval
+      #   retries     = var.healthcheck_retries
+      #   startPeriod = var.healthcheck_start_period
+      #   timeout     = var.healthcheck_timeout
+      # } : null
       memory            = local.is_fargate ? null : tonumber(local.container_memory)
       memoryReservation = local.is_fargate ? null : (var.memoryReservation != null ? tonumber(var.memoryReservation) : null)
       cpu               = local.is_fargate ? null : tonumber(var.cpu)

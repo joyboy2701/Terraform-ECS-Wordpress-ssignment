@@ -10,6 +10,6 @@ output "db_name" {
   value = aws_db_instance.this.db_name
 }
 
-output "security_group_id" {
-  value = aws_security_group.rds.id
-}
+# output "security_group_id" {
+#   value = aws_security_group.rds.id
+# }

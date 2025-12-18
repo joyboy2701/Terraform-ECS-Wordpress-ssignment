@@ -9,7 +9,6 @@ resource "aws_ecs_service" "service" {
   desired_count   = var.desired_count
   launch_type     = var.launch_type
 
-  # ✅ Only for Fargate
   platform_version = local.is_fargate ? var.platform_version : null
 
   scheduling_strategy = var.scheduling_strategy
@@ -36,7 +35,4 @@ resource "aws_ecs_service" "service" {
     }
   }
 
-  lifecycle {
-    ignore_changes = [task_definition]
-  }
 }
