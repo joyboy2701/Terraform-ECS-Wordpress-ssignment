@@ -33,14 +33,12 @@ variable "key_name" {
   type        = string
   sensitive   = true
 }
-variable "launch_type" {
-  type = string
-}
 variable "Cluster" {
   description = "Configurations for Security Groups"
   type = object({
     name           = string
     execution_role = string
+    launch_type    = string
   })
 }
 variable "load_balancer" {

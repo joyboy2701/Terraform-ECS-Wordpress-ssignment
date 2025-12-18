@@ -50,10 +50,8 @@ SG = {
 Cluster = {
   name           = "happy-wordpress"
   execution_role = "ecsTaskExecutionRole"
+  launch_type = "FARGATE"
 }
-
-launch_type = "EC2"
-
 wordpress_task = {
   name            = "wordpress"
   container_image = "wordpress:latest"

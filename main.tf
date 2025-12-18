@@ -25,7 +25,7 @@ module "security_groups" {
   environment  = var.SG.environment
   http_port    = var.SG.http_port
   mysql_port   = var.SG.mysql_port
-  launch_type  = var.launch_type
+  launch_type  = var.Cluster.launch_type
   https_port   = var.SG.https_port
 }
 module "load_balancer" {
@@ -54,7 +54,7 @@ module "load_balancer" {
 module "ecs_cluster" {
   source         = "./modules/ecs_cluster"
   cluster_name   = var.Cluster.name
-  launch_type    = var.launch_type
+  launch_type    = var.Cluster.launch_type
   execution_role = var.Cluster.execution_role
 
 }
@@ -76,7 +76,7 @@ module "td_wordpress" {
   aws_region               = var.wordpress_task.aws_region
   execution_role_arn       = module.ecs_cluster.ecs_task_execution_role
   requires_compatibilities = var.wordpress_task.requires_compatibilities
-  launch_type              = var.launch_type
+  launch_type              = var.Cluster.launch_type
 
 }
 
@@ -95,10 +95,10 @@ module "ecs_service_wordpress" {
     container_name   = var.wordpress_task.name
     container_port   = var.wordpress_task.container_port
   }
-  launch_type = var.launch_type
+  launch_type = var.Cluster.launch_type
 }
 module "ecs_ec2_capacity" {
-  count = var.launch_type == "EC2" ? 1 : 0
+  count = var.Cluster.launch_type == "EC2" ? 1 : 0
 
   source          = "./modules/ecs_ec2_capacity"
   cluster_name    = var.Cluster.name
@@ -109,7 +109,7 @@ module "ecs_ec2_capacity" {
   desired_capacity               = var.ecs_ec2_capacity.desired_capacity
   min_size                       = var.ecs_ec2_capacity.min_size
   max_size                       = var.ecs_ec2_capacity.max_size
-  launch_type                    = var.launch_type
+  launch_type                    = var.Cluster.launch_type
   ecs_ami_id                     = data.aws_ami.ecs.id
   managed_termination_protection = var.ecs_ec2_capacity.managed_termination_protection
   maximum_scaling_step_size      = var.ecs_ec2_capacity.maximum_scaling_step_size
