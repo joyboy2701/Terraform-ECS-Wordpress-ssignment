@@ -52,7 +52,7 @@ module "load_balancer" {
 }
 
 module "ecs_cluster" {
-  source         = "./modules/ecs_cluster"
+  source         = "./modules/cluster"
   cluster_name   = var.Cluster.name
   launch_type    = var.Cluster.launch_type
   execution_role = var.Cluster.execution_role
@@ -81,7 +81,7 @@ module "td_wordpress" {
 }
 
 module "ecs_service_wordpress" {
-  source                     = "./modules/ecs_service"
+  source                     = "./modules/service"
   name                       = var.wordpress_service.name
   cluster_arn                = module.ecs_cluster.cluster_arn
   task_definition            = module.td_wordpress.task_definition_arn
@@ -100,7 +100,7 @@ module "ecs_service_wordpress" {
 module "ecs_ec2_capacity" {
   count = var.Cluster.launch_type == "EC2" ? 1 : 0
 
-  source          = "./modules/ecs_ec2_capacity"
+  source          = "./modules/ec2_capacity"
   cluster_name    = var.Cluster.name
   subnets         = module.vpc.private_subnet_ids
   security_groups = [module.security_groups.ecs_instance_sg_id]
